@@ -8,6 +8,7 @@
 
 #include "transport.h"
 #include "mavlink_parser.h"
+#include "asio.hpp"
 
 class Link : public std::enable_shared_from_this<Link>
 {
@@ -22,7 +23,7 @@ public:
         std::function<void(const mavlink_message_t&, int link_id)>;
 
     Link(int id,
-         std::shared_ptr<ITransport> transport);
+         std::shared_ptr<ITransport> transport,asio::io_context& io);
 
     void start();
     void stop();
@@ -45,6 +46,7 @@ private:
     MAVLinkParser parser_;
 
     std::atomic<Status> status_;
+    asio::io_context& io_;
 
     MessageCallback message_callback_;
 

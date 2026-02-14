@@ -14,7 +14,8 @@ find_package(Threads REQUIRED)
 
 # Add transport module
 add_subdirectory(Transport)
-
+add_subdirectory(Parser)
+add_subdirectory(Link)  
 # Main executable
 add_executable(TihanFly
     main.cpp
@@ -27,6 +28,8 @@ target_include_directories(TihanFly PRIVATE
 
 target_link_libraries(TihanFly PRIVATE
     Transport
+    Parser
+    Link
     Threads::Threads
 )
 enable_testing()

@@ -5,6 +5,7 @@
 #include <memory>
 #include <mutex>
 #include "link.h"
+#include "asio.hpp"
 
 class LinkManager
 {
@@ -14,16 +15,16 @@ public:
 
     LinkManager();
 
-    int add_link(std::unique_ptr<ITransport> transport);
+    int add_link(std::shared_ptr<ITransport> transport, asio::io_context& io);
     void remove_link(int link_id);
 
     void start_link(int link_id);
     void stop_link(int link_id);
-
+    void send(int link_id, const uint8_t* data, std::size_t length);
     void set_message_callback(MessageCallback cb);
 
 private:
-    std::unordered_map<int, std::unique_ptr<Link>> links_;
+    std::unordered_map<int, std::shared_ptr<Link>> links_;
     std::mutex mutex_;
     int next_id_;
 

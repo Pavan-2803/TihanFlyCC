@@ -2,9 +2,10 @@
 #include <iostream>
 
 Link::Link(int id,
-           std::shared_ptr<ITransport> transport)
+           std::shared_ptr<ITransport> transport,asio::io_context& io)
     : link_id_(id),
       transport_(std::move(transport)),
+      io_(io),
       status_(Status::Disconnected)
 {
 }
@@ -12,7 +13,6 @@ Link::Link(int id,
 void Link::start()
 {
     auto self = shared_from_this();
-
     // Bind transport → parser
     transport_->set_receive_callback(
         [self](const uint8_t* data,

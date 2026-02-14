@@ -114,11 +114,28 @@ void UdpTransport::async_send(const uint8_t* data,
         return;
 
     auto self = shared_from_this();
-    auto buffer = std::make_shared<std::vector<uint8_t>>(data, data + length);
+
+    auto buffer =
+        std::make_shared<std::vector<uint8_t>>(data, data + length);
+
+    // Choose endpoint:
+    // If we already received something, reply to sender.
+    // Otherwise use configured remote endpoint.
+    asio::ip::udp::endpoint target_endpoint;
+
+    if (sender_endpoint_.port() != 0)
+    {
+        target_endpoint = sender_endpoint_;
+    }
+    else
+    {
+        target_endpoint = remote_endpoint_;
+    }
+
     socket_.async_send_to(
         asio::buffer(*buffer),
-        remote_endpoint_,
-        [self,buffer](std::error_code ec, std::size_t /*bytes_sent*/)
+        target_endpoint,
+        [self, buffer](std::error_code ec, std::size_t /*bytes_sent*/)
         {
             if (ec)
             {
@@ -127,3 +144,4 @@ void UdpTransport::async_send(const uint8_t* data,
             }
         });
 }
+
